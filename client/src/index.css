@@ -1,111 +1,37 @@
+/* :root selects the page's <html> element. Text inside it can inherit these defaults. */
 :root {
-  --text: #6b6375;
-  --text-h: #08060d;
-  --bg: #fff;
-  --border: #e5e4e7;
-  --code-bg: #f4f3ec;
-  --accent: #aa3bff;
-  --accent-bg: rgba(170, 59, 255, 0.1);
-  --accent-border: rgba(170, 59, 255, 0.5);
-  --social-bg: rgba(244, 243, 236, 0.5);
-  --shadow:
-    rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
-
-  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --mono: ui-monospace, Consolas, monospace;
-
-  font: 18px/145% var(--sans);
-  letter-spacing: 0.18px;
-  color-scheme: light dark;
-  color: var(--text);
-  background: var(--bg);
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-
-  @media (max-width: 1024px) {
-    font-size: 16px;
-  }
+  font-family: system-ui, sans-serif;
+  color: #19324e;
+  color-scheme: light;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --text: #9ca3af;
-    --text-h: #f3f4f6;
-    --bg: #16171d;
-    --border: #2e303a;
-    --code-bg: #1f2028;
-    --accent: #c084fc;
-    --accent-bg: rgba(192, 132, 252, 0.15);
-    --accent-border: rgba(192, 132, 252, 0.5);
-    --social-bg: rgba(47, 48, 58, 0.5);
-    --shadow:
-      rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
-  }
-
-  #social .button-icon {
-    filter: invert(1) brightness(2);
-  }
-}
-
-body {
-  margin: 0;
-}
-
-#root {
-  width: 1126px;
-  max-width: 100%;
-  margin: 0 auto;
-  text-align: center;
-  border-inline: 1px solid var(--border);
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
+/* * selects every element. With border-box, a set width includes padding and borders. */
+* {
   box-sizing: border-box;
 }
 
-h1,
-h2 {
-  font-family: var(--heading);
-  font-weight: 500;
-  color: var(--text-h);
-}
-
-h1 {
-  font-size: 56px;
-  letter-spacing: -1.68px;
-  margin: 32px 0;
-  @media (max-width: 1024px) {
-    font-size: 36px;
-    margin: 20px 0;
-  }
-}
-h2 {
-  font-size: 24px;
-  line-height: 118%;
-  letter-spacing: -0.24px;
-  margin: 0 0 8px;
-  @media (max-width: 1024px) {
-    font-size: 20px;
-  }
-}
-p {
+body {
+  /* vh measures the browser window's height. 100vh is the full visible height. */
+  min-height: 100vh;
   margin: 0;
+  /* The solid blue is the base color under the background image layers. */
+  background-color: #a8c3d9;
+  /* The first two gradients draw tiny ovals above the blue fade. px means CSS pixels.
+     In rgb(... / 35%), 35% is the opacity, which controls how much of the color shows.
+     The linear gradient uses 180deg to fade from top to bottom. */
+  background-image:
+    radial-gradient(ellipse 1px 7px at 25px 30px, rgb(255 255 255 / 35%) 90%, transparent),
+    radial-gradient(ellipse 1px 5px at 80px 65px, rgb(63 106 146 / 24%) 90%, transparent),
+    linear-gradient(180deg, #98b9d3, #dfebf6);
+  /* The size and repeat lists follow the same layer order as background-image.
+     Each rain layer repeats a tile 9rem wide by 7rem tall. 1rem is the root font size.
+     The last layer uses 100% width and height to fill the background in one piece. */
+  background-size: 9rem 7rem, 9rem 7rem, 100% 100%;
+  background-repeat: repeat, repeat, no-repeat;
 }
 
-code,
-.counter {
-  font-family: var(--mono);
-  display: inline-flex;
-  border-radius: 4px;
-  color: var(--text-h);
-}
-
-code {
-  font-size: 15px;
-  line-height: 135%;
-  padding: 4px 8px;
-  background: var(--code-bg);
+/* Form controls inherit the same text styling as their parent. */
+button,
+input {
+  font: inherit;
 }

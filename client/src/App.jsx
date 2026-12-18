@@ -1,67 +1,92 @@
-﻿import { useState } from 'react'
-//import reactLogo from './assets/react.svg'
-//import viteLogo from './assets/vite.svg'
-//import heroImg from './assets/hero.png'
+﻿import { useState, useEffect } from 'react'
 import './App.css'
 
-// Sends city searches from the browser to Open-Meteo.
-import searchCities from './api/searchCities'
+// Loads weather from Open-Meteo using the selected city's coordinates.
 import cityForecast from './api/cityForecast'
+import CitySearchBar from './CitySearchBar.jsx'
 
+import TodaysWeatherPanel from './TodaysWeatherPanel/TodaysWeatherPanel.jsx'
+
+// React remembers state between renders. A setter queues a render with the new value.
 function App() {
-  // Start with empty text. setCityInput saves what the user types.
-  const [cityInput, setCityInput] = useState('')
 
-  // Start with an empty list. setCityResults saves the latest matches.
-  const [cityResults, setCityResults] = useState([])
+  // Save the weather response here. selectedCity holds the place separately.
+  const [forecast, setForecast] = useState(null)
 
-  // async lets this handler use await while the search is in progress.
-  async function handleSearch(event) {
-    event.preventDefault(); // Keep the form from navigating away.
+  // CitySearchBar reports a failed city search here.
+  const [citySearchError, setCitySearchError] = useState(null)
 
-    const city = cityInput.trim(); // Remove spaces from the ends.
+  // Show a page message if the weather request fails.
+  const [forecastError, setForecastError] = useState(null)
 
-    const matches = await searchCities(city); // Wait for the API response.
+  // The selected result includes the city name, region, and coordinates.
+  const [selectedCity, setSelectedCity] = useState(null)
 
-    setCityResults(matches.results ?? []) // Save the list, or [] if it's missing.
+  function handleCityChange(place) {
+    // Return early if the search bar passes the exact same result again.
+    if (place === selectedCity) return;
+
+    // Hide the old weather while the newly selected city loads.
+    setForecast(null);
+    setSelectedCity(place);
   }
 
-  async function handlePlaceClick(place) {
-    const forecast = await cityForecast(place.latitude, place.longitude);
-    console.log(forecast);
-  }
+  // Load the weather after the selected city changes. null means no city has been picked.
+  useEffect(function () {
+    if (selectedCity === null) return;
+
+    let ignore = false;
+
+    async function loadForecast() {
+      try {
+        // Use the chosen result's coordinates because different cities can share a name.
+        const nextForecast = await cityForecast(selectedCity.latitude, selectedCity.longitude);
+        if (ignore) return;
+
+        setForecast(nextForecast);
+        // Clear a previous forecast error so a successful retry can show the weather.
+        setForecastError(null);
+
+        console.log(nextForecast);
+      } catch (error) {
+        if (ignore) return;
+        setForecastError(error);
+      }
+    }
+
+    loadForecast();
+
+    // When the selection changes, skip any result or error from this older request.
+    return function () {
+      ignore = true;
+    };
+  }, [selectedCity]);
 
   return (
-    <main>
+    <>
+      <header className="site-header">
+          <div className="site-header-inner">
+              <h1 className="site-brand">WeatherHelp</h1>
 
-      <h1>WeatherHelp</h1>
+              {/* The setSelectedCity prop points to handleCityChange, which receives the chosen place. */}
+              <CitySearchBar
+                citySearchError={citySearchError}
+                setSelectedCity={handleCityChange}
+                setCitySearchError={setCitySearchError}
+              />
+          </div>
+      </header>
 
-      {/* Clicking Search or pressing Enter runs handleSearch. */}
-      <form onSubmit={handleSearch}>
-        {/* htmlFor links this label to the input with id="city". */}
-        <label htmlFor="city">City name</label>
-        {/* value shows the saved text and onChange saves each edit. */}
-        <input
-          id="city"
-          value={cityInput}
-          onChange={(event) => setCityInput(event.target.value)}
-        />
-
-        <button type="submit">Search</button>
-      </form>
-
-      <ul>
-        {cityResults.map((place) => (
-          <li key={place.id}>
-            <button type="button" onClick={() => handlePlaceClick(place)}>
-              {place.name}, {place.admin1}
-            </button>
-          </li>
-        ))}
-      </ul>
-
-    </main>
-  )
+      <main className="weather-page">
+        {/* Show the request error or pass the city and its loaded forecast to the panel. */}
+        {forecastError ? (
+          <p role="alert">Unable to load the forecast. Try again.</p>
+        ) : (
+          forecast && <TodaysWeatherPanel selectedCity={selectedCity} forecast={forecast} />
+        )}
+      </main>
+    </>
+  );
 }
 
 export default App

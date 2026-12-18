@@ -1,11 +1,11 @@
-// Browser requests go directly to Open-Meteo; Express is not involved.
+// The browser sends this search directly to Open-Meteo.
 // Geocoding turns a city name into matching locations and coordinates.
 const OPEN_METEO_GEOCODING_URL = "https://geocoding-api.open-meteo.com/v1/search";
 
-// React supplies the trimmed city name after checking for blank input.
+// CitySearchBar sends the trimmed text after the search timer runs.
 const searchCities = async (cityName) => {
 
-    // Encode the name so spaces and special characters stay inside its query value.
+    // Encode the text so the API reads spaces and special characters as part of the search.
     const url = `${OPEN_METEO_GEOCODING_URL}?name=${encodeURIComponent(cityName)}&language=en&format=json`;
 
     // Wait for the geocoding response without blocking the page.
@@ -16,7 +16,7 @@ const searchCities = async (cityName) => {
         throw new Error(`Open Meteo requested failed: ${response.status}`)
     }
 
-    // Return matches to React; the user chooses a city before fetching weather.
+    // Read the JSON response. CitySearchBar uses its results list for the dropdown.
     return await response.json();
 };
 

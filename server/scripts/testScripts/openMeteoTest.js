@@ -4,26 +4,26 @@ const OPEN_METEO_GEOCODING_URL = "https://geocoding-api.open-meteo.com/v1/search
 // This separate endpoint accepts coordinates and returns weather data.
 const OPEN_METEO_FORECAST_URL = "https://api.open-meteo.com/v1/forecast";
 
-// Fixed input for this experiment; no React input or backend route is involved yet.
+// This standalone test looks up Coram each time it runs.
 const CITY_SEARCH_STRING = "Coram";
 
 // Arrays start at index 0, so this selects the first matching location.
 const SUGGESTION_INDEX = 0; 
 
-// async lets this function use await. Calling it returns a Promise: a value representing work that will finish later, or fail.
+// async lets this function use await. It returns a Promise for the result or error.
 // cityName is the input supplied by whoever calls this function.
 const searchCities = async (cityName) => {
 
-    // Backticks create a template string; ${...} inserts a value into it.
+    // Backticks create a template string. ${...} inserts a value into it.
     // The query parameters after ? specify the name, language, and response format.
     const url = `${OPEN_METEO_GEOCODING_URL}?name=${cityName}&language=en&format=json`;
 
-    // fetch sends the request. await pauses this function until a response arrives;
-    // it does not block the whole JavaScript environment while waiting.
+    // fetch sends the request. await pauses this function until a response arrives.
+    // Other code can keep running while the function waits.
     const response = await fetch(url);
     
     // fetch does not automatically throw for HTTP errors such as 404 or 500.
-    // ok is true for HTTP status codes from 200 through 299; ! means "not".
+    // ok is true for HTTP status codes from 200 through 299. ! reverses that check.
     if (!response.ok) {
         // Throwing stops this function and rejects its Promise.
         // status is the numeric HTTP status code returned by the service.
@@ -39,7 +39,7 @@ const searchCities = async (cityName) => {
 const cityForecast = async (latitude, longitude) => {
 
     // Insert the chosen location's coordinates into the weather request.
-    // hourly asks for values across hourly time steps, not a single current reading.
+    // hourly asks for a series of hourly readings.
     // The comma-separated fields request temperature, humidity, feels-like temperature,
     // precipitation chance and amount, visibility, wind speed, and wind direction.
     const url = `${OPEN_METEO_FORECAST_URL}?latitude=${latitude}&longitude=${longitude}&hourly=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation_probability,precipitation,visibility,wind_speed_10m,wind_direction_10m`;
@@ -63,8 +63,8 @@ const main = async () => {
     // This variable holds the whole response object, including its results array.
     const citySuggestions = await searchCities(CITY_SEARCH_STRING);
 
-    // Optional debugging output: JSON.stringify formats the data as readable text.
-    // null means no custom conversion; 4 means indent nested data by four spaces.
+    // Uncomment the log to format the whole search response as readable text.
+    // null uses the default conversion. 4 indents nested data by four spaces.
     // The leading // keeps this statement from running.
     //console.log(JSON.stringify(citySuggestions, null, 4));
 
@@ -79,7 +79,7 @@ const main = async () => {
     // The forecast request depends on the city search having finished first.
     const selectedCityForecast = await cityForecast(selectedCity.latitude, selectedCity.longitude);
 
-    // Print the returned data to the console; this does not display it in React.
+    // Print the returned data to the console for this standalone test.
     console.log(selectedCityForecast);
 };
 
